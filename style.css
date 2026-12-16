@@ -83,10 +83,23 @@ h1, h2, h3 { font-family: "Kanit", "Sarabun", sans-serif; line-height: 1.15; }
 .toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
 .toggle input { width: 20px; height: 20px; accent-color: var(--wine); }
 
+/* ---------- ตัวปรับมุมมอง (ขนาดรูป) ---------- */
+.view { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.view span { color: var(--muted); font-size: 14px; margin-inline-end: 4px; }
+.seg {
+  font: inherit; font-size: 14px; min-height: 44px; padding: 4px 14px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); cursor: pointer;
+}
+.seg[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: #fff; }
+.seg:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.abv { margin: 2px 0 0; font-size: 15px; font-weight: 600; }
+.abv.none { color: var(--muted); font-weight: 400; }
+
 /* ---------- ตารางการ์ด ---------- */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-w, 200px)), 1fr));
   gap: 18px;
   padding: 8px 0 24px;
 }
@@ -108,12 +121,15 @@ h1, h2, h3 { font-family: "Kanit", "Sarabun", sans-serif; line-height: 1.15; }
 
 /* พื้นที่รูปภาพบนการ์ด */
 .pic {
-  height: 180px;
-  display: grid;
-  place-items: center;
+  aspect-ratio: 3 / 4;
   position: relative;
+  background: var(--soft);
+  overflow: hidden;
 }
-.pic svg { height: 150px; width: auto; }
+/* รูปจริง: วางเต็มกรอบด้วย position absolute ไม่ว่ารูปที่อัปโหลดจะใหญ่แค่ไหนก็ไม่ล้นกรอบ
+   --fit = contain (เห็นทั้งรูป) หรือ cover (ครอบเต็มกรอบ ตัดขอบ) เลือกได้จากแถบด้านบน */
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: var(--fit, contain); }
+.noimg { position: absolute; inset: 0; display: grid; place-items: center; font: 600 56px "Kanit", sans-serif; color: var(--muted); }
 
 /* ป้าย "มีโน้ต" มุมขวาบน */
 .badge {
@@ -182,9 +198,10 @@ dialog::backdrop { background: rgba(20, 5, 12, .6); }
   color: var(--muted);
   cursor: pointer;
 }
-.d-head { display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: start; }
-.d-pic { border-radius: 14px; height: 160px; display: grid; place-items: center; }
-.d-pic svg { height: 140px; width: auto; }
+.d-head { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: start; }
+.d-pic { border-radius: 14px; aspect-ratio: 3 / 4; overflow: hidden; background: var(--soft); display: grid; place-items: center; }
+.d-pic { position: relative; }
+.d-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .d-head h2 { margin: 2px 0 4px; font-size: 26px; }
 dialog h3 { font-size: 17px; margin: 20px 0 8px; }
 
@@ -217,7 +234,7 @@ textarea:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
 /* ---------- หน้าจอเล็ก (มือถือ) ---------- */
 @media (max-width: 520px) {
   .d-head { grid-template-columns: 1fr; }
-  .d-pic { height: 140px; }
+  .d-pic { max-width: 200px; }
 }
 
 /* ปิดแอนิเมชันถ้าผู้ใช้ตั้งค่าลดการเคลื่อนไหว */
