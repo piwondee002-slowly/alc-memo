@@ -91,6 +91,20 @@ function pictureHTML(d) {
   return '<span class="noimg">' + esc(d.name.charAt(0)) + '</span>';
 }
 
+// บรรทัด ABV ใต้ชื่อ (ถ้ายังไม่ทราบจะแสดงเป็นสีจาง)
+function abvHTML(d) {
+  const has = d.abv !== null && d.abv !== undefined;
+  return '<p class="abv' + (has ? '' : ' none') + '">ABV ' + (has ? d.abv + '%' : 'ไม่ระบุ') + '</p>';
+}
+
+// บรรทัดรองใต้ ABV: ประเทศ · รสชาติ (ไม่ซ้ำกับ ABV)
+function extraLine(d) {
+  const parts = [];
+  if (d.country) parts.push(d.country);
+  if (d.flavors && d.flavors.length) parts.push(d.flavors.join(', '));
+  return parts.join(' · ');
+}
+
 // ข้อความบรรทัดรอง: ใส่เฉพาะข้อมูลที่มี (ประเทศ · %แอลกอฮอล์ · รสชาติ)
 function metaLine(d) {
   const parts = [];
@@ -169,7 +183,8 @@ function renderGrid() {
       + '<div class="body">'
       +   '<p class="tag">' + esc(d.type) + '</p>'
       +   '<h2>' + esc(d.name) + '</h2>'
-      +   (metaLine(d) ? '<p class="meta">' + esc(metaLine(d)) + '</p>' : '')
+      +   abvHTML(d)
+      +   (extraLine(d) ? '<p class="meta">' + esc(extraLine(d)) + '</p>' : '')
       +   (mine ? '<p class="mine">ของฉัน <b>' + stars + '</b> ' + esc((mine.tags || []).join(', ')) + '</p>' : '')
       + '</div>'
       + '</button>';
@@ -228,7 +243,7 @@ function openDetail(id) {
   document.getElementById('dPic').innerHTML = pictureHTML(d);
   document.getElementById('dType').textContent = d.type;
   document.getElementById('dName').textContent = d.name;
-  document.getElementById('dMeta').textContent = [d.orig, metaLine(d)].filter(Boolean).join(' · ');
+  document.getElementById('dMeta').textContent = [d.orig, 'ABV ' + (d.abv !== null && d.abv !== undefined ? d.abv + '%' : 'ไม่ระบุ'), extraLine(d)].filter(Boolean).join(' · ');
   document.getElementById('dDesc').textContent = d.desc;
   noteText.value = mine.note || '';
   savedAt.textContent = mine.updatedAt
@@ -329,5 +344,29 @@ document.getElementById('copyJson').addEventListener('click', e => {
     .catch(() => { btn.textContent = 'คัดลอกไม่ได้ ลองเลือกข้อความด้านล่างเอง'; });
 });
 
+/* ---------------------------------------------------------
+   6) ตัวปรับมุมมอง: ขนาดการ์ด + วิธีแสดงรูป (จำค่าใน localStorage)
+   --------------------------------------------------------- */
+const VIEW_KEY = 'drinkView';
+let view = { size: '200', fit: 'contain' };
+try { view = Object.assign(view, JSON.parse(localStorage.getItem(VIEW_KEY)) || {}); } catch (err) {}
+
+function applyView() {
+  grid.style.setProperty('--card-w', view.size + 'px');
+  grid.style.setProperty('--fit', view.fit);
+  document.querySelectorAll('#view [data-size]').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === view.size));
+  document.querySelectorAll('#view [data-fit]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fit === view.fit));
+}
+
+document.getElementById('view').addEventListener('click', e => {
+  const b = e.target.closest('.seg');
+  if (!b) return;
+  if (b.dataset.size) view.size = b.dataset.size;
+  if (b.dataset.fit) view.fit = b.dataset.fit;
+  try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch (err) {}
+  applyView();
+});
+
 // เริ่มต้น: วาดหน้าเว็บครั้งแรก
+applyView();
 renderAll();
