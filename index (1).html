@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แคตตาล็อกเครื่องดื่ม</title>
+  <meta name="claude:search" content="เว็บแคตตาล็อกเครื่องดื่มแอลกอฮอล์ภาษาไทย ค้นหาและกรองตามประเภท เช่น วิสกี้ ไวน์ เบียร์ สาเก จิน รัม แต่ละรายการมีภาพขวดวาดด้วย SVG และให้จดโน้ต ให้คะแนน และติดแท็กรสชาติได้ เก็บไว้ในเบราว์เซอร์ หน้าตาเป็นการ์ดบนพื้นสีไวน์เข้ม คล้ายเมนูบาร์หรือสมุดชิมไวน์">
+
+  <!-- ฟอนต์ภาษาไทยจาก Google Fonts: Kanit สำหรับหัวข้อ, Sarabun สำหรับเนื้อหา -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- ไฟล์ตกแต่งหน้าตา -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== ส่วนหัวของเว็บ ===== -->
+  <header class="top">
+    <div class="wrap">
+      <h1>แคตตาล็อกเครื่องดื่ม</h1>
+      <p class="lead">ค้นหาเครื่องดื่มที่ชอบ แล้วจดรสชาติและโน้ตของคุณเองไว้ในแต่ละขวด</p>
+
+      <!-- ช่องค้นหา -->
+      <div class="search">
+        <label for="q" class="sr">ค้นหาเครื่องดื่ม</label>
+        <input id="q" type="search" placeholder="ค้นหาชื่อ ประเทศ หรือรสชาติ เช่น ควัน, ญี่ปุ่น">
+      </div>
+
+      <!-- ปุ่มกรองตามประเภท (สร้างด้วย JavaScript ใน app.js) -->
+      <div id="chips" class="chips" role="group" aria-label="กรองตามประเภท"></div>
+    </div>
+  </header>
+
+  <!-- ===== ส่วนรายการเครื่องดื่ม ===== -->
+  <main class="wrap">
+    <div class="bar">
+      <p id="count" class="count"></p>
+      <label class="toggle">
+        <input id="onlyNoted" type="checkbox">
+        แสดงเฉพาะที่จดโน้ตแล้ว
+      </label>
+    </div>
+
+    <!-- การ์ดเครื่องดื่มจะถูกเติมเข้ามาตรงนี้ -->
+    <section id="grid" class="grid" aria-live="polite"></section>
+
+    <p class="note-small">ข้อมูลและชื่อสินค้าทั้งหมดเป็นตัวอย่างสำหรับฝึกเขียนเว็บ · ดื่มอย่างรับผิดชอบ สำหรับผู้มีอายุ 20 ปีขึ้นไป</p>
+
+    <!-- ส่วนสำหรับดูข้อมูลโน้ตทั้งหมดในรูป JSON (เตรียมต่อยอดเป็น database) -->
+    <details class="dev">
+      <summary>สำหรับนักพัฒนา: ดูโน้ตทั้งหมดเป็น JSON</summary>
+      <p>ข้อมูลนี้เก็บใน localStorage ของเบราว์เซอร์ คีย์ <code>drinkNotes</code> ภายหลังสามารถส่งข้อมูลรูปแบบนี้ไปเก็บใน database ได้เลย</p>
+      <button id="copyJson" type="button" class="btn ghost">คัดลอก JSON</button>
+      <pre id="json"></pre>
+    </details>
+  </main>
+
+  <!-- ===== หน้าต่างรายละเอียด + ฟอร์มจดโน้ต (เปิดเมื่อกดการ์ด) ===== -->
+  <dialog id="detail">
+    <form id="noteForm" method="dialog">
+      <button type="button" class="close" id="closeBtn" aria-label="ปิด">×</button>
+
+      <div class="d-head">
+        <div id="dPic" class="d-pic"></div>
+        <div>
+          <p id="dType" class="tag"></p>
+          <h2 id="dName"></h2>
+          <p id="dMeta" class="meta"></p>
+          <p id="dDesc"></p>
+        </div>
+      </div>
+
+      <h3>คะแนนของฉัน</h3>
+      <div id="stars" class="stars" role="radiogroup" aria-label="ให้คะแนน 1 ถึง 5"></div>
+
+      <h3>รสชาติที่รู้สึก</h3>
+      <div id="flavors" class="chips small"></div>
+
+      <h3><label for="noteText">โน้ตของฉัน</label></h3>
+      <textarea id="noteText" rows="4" placeholder="เช่น ดื่มกับน้ำแข็งแล้วหอมขึ้น เข้ากับสเต๊ก"></textarea>
+
+      <div class="actions">
+        <button type="button" id="clearBtn" class="btn ghost">ลบโน้ต</button>
+        <button type="submit" id="saveBtn" class="btn">บันทึก</button>
+      </div>
+      <p id="savedAt" class="meta"></p>
+    </form>
+  </dialog>
+
+  <!-- ไฟล์ JavaScript วางไว้ท้าย body เพื่อให้ HTML โหลดเสร็จก่อน -->
+  <script src="app.js"></script>
+</body>
+</html>
