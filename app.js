@@ -10,63 +10,33 @@
 'use strict';
 
 /* ---------------------------------------------------------
-   1) ข้อมูลตัวอย่าง
-   แต่ละรายการคือ "object" หนึ่งตัว มี id ไม่ซ้ำกัน
+   1) ข้อมูลเครื่องดื่ม (เริ่มต้นจากรูปถ่ายของคุณเอง)
+   - image: ไฟล์รูปในโฟลเดอร์ img/
+   - abv: ปริมาณแอลกอฮอล์ (%) ใส่เฉพาะที่เห็นบนฉลาก ถ้าไม่รู้ให้เป็น null
+   - country / flavors / desc: ปล่อยว่างไว้ก่อน เดี๋ยวเติมรายละเอียดเพิ่มทีหลังได้
    ภายหลังถ้ามี database ข้อมูลส่วนนี้จะมาจาก API แทน
    --------------------------------------------------------- */
 const DRINKS = [
-  { id: 'w1', type: 'วิสกี้', shape: 'spirit', color: '#c47a1e',
-    name: 'ซิงเกิลมอลต์ไฮแลนด์ 12 ปี', en: 'Highland Single Malt 12', country: 'สกอตแลนด์', abv: 40,
-    flavors: ['ผลไม้', 'น้ำผึ้ง', 'ไม้โอ๊ค'],
-    desc: 'มอลต์นุ่มดื่มง่าย กลิ่นแอปเปิลและน้ำผึ้ง จบด้วยไม้โอ๊คบางๆ' },
-  { id: 'w2', type: 'วิสกี้', shape: 'spirit', color: '#a9702a',
-    name: 'ไอส์เลย์พีท 10 ปี', en: 'Islay Peated 10', country: 'สกอตแลนด์', abv: 46,
-    flavors: ['ควัน', 'เค็ม', 'ไม้โอ๊ค'],
-    desc: 'ควันพีทชัดเจน มีความเค็มแบบลมทะเล เหมาะกับคนชอบรสเข้ม' },
-  { id: 'w3', type: 'วิสกี้', shape: 'spirit', color: '#9c4b17',
-    name: 'บูร์บองข้าวโพด', en: 'Kentucky Corn Bourbon', country: 'สหรัฐอเมริกา', abv: 45,
-    flavors: ['วานิลลา', 'หวาน', 'เครื่องเทศ'],
-    desc: 'หวานกลมจากข้าวโพด กลิ่นวานิลลาและคาราเมลจากถังโอ๊คใหม่' },
-  { id: 'r1', type: 'ไวน์แดง', shape: 'wine', color: '#6b0f2a',
-    name: 'กาแบร์เนต์ โซวีญง หุบเขา', en: 'Valley Cabernet Sauvignon', country: 'ชิลี', abv: 13.5,
-    flavors: ['ผลไม้', 'ขม', 'ไม้โอ๊ค'],
-    desc: 'บอดี้เต็ม กลิ่นแบล็กเคอร์แรนต์ แทนนินชัด เข้ากับเนื้อย่าง' },
-  { id: 'r2', type: 'ไวน์แดง', shape: 'wine', color: '#8a1e3c',
-    name: 'ปิโนต์ นัวร์ เนินเขาเย็น', en: 'Cool Hills Pinot Noir', country: 'ฝรั่งเศส', abv: 12.5,
-    flavors: ['ผลไม้', 'ดอกไม้', 'นุ่ม'],
-    desc: 'เบาและหอม กลิ่นเชอร์รีกับกุหลาบ ดื่มเย็นเล็กน้อยได้' },
-  { id: 'b1', type: 'ไวน์ขาว', shape: 'wine', color: '#c9b84f',
-    name: 'โซวีญง บลอง ชายฝั่ง', en: 'Coastal Sauvignon Blanc', country: 'นิวซีแลนด์', abv: 12,
-    flavors: ['เปรี้ยว', 'ผลไม้', 'สดชื่น'],
-    desc: 'เปรี้ยวสดชื่น กลิ่นเสาวรสและมะนาว เหมาะกับอาหารทะเล' },
-  { id: 'e1', type: 'เบียร์', shape: 'beer', color: '#e8b23a',
-    name: 'ลาเกอร์ข้าวหอมมะลิ', en: 'Jasmine Rice Lager', country: 'ไทย', abv: 5,
-    flavors: ['ซ่า', 'สดชื่น', 'นุ่ม'],
-    desc: 'ลาเกอร์ใส ซ่าเบาๆ มีกลิ่นข้าวหอมจางๆ ดื่มเย็นจัดกับอาหารไทย' },
-  { id: 'e2', type: 'เบียร์', shape: 'beer', color: '#d9822b',
-    name: 'ไอพีเอฮอปส้ม', en: 'Citrus Hop IPA', country: 'สหรัฐอเมริกา', abv: 6.5,
-    flavors: ['ขม', 'ผลไม้', 'ซ่า'],
-    desc: 'ขมจากฮอป กลิ่นส้มและเกรปฟรุต เข้ากับของทอด' },
-  { id: 'e3', type: 'เบียร์', shape: 'beer', color: '#2b1a12',
-    name: 'สเตาท์ช็อกโกแลต', en: 'Chocolate Stout', country: 'ไอร์แลนด์', abv: 4.8,
-    flavors: ['ช็อกโกแลต', 'ขม', 'นุ่ม'],
-    desc: 'สีดำเข้ม ฟองครีม กลิ่นกาแฟคั่วและช็อกโกแลต' },
-  { id: 's1', type: 'สาเก', shape: 'sake', color: '#dfe7ea',
-    name: 'จุนไม ไดกินโจ', en: 'Junmai Daiginjo', country: 'ญี่ปุ่น', abv: 16,
-    flavors: ['ดอกไม้', 'ผลไม้', 'นุ่ม'],
-    desc: 'ขัดข้าวเหลือ 50% กลิ่นเมลอนและดอกไม้ ดื่มเย็นจะหอมชัด' },
-  { id: 'g1', type: 'จิน', shape: 'spirit', color: '#4a5fc1',
-    name: 'จินดอกอัญชัน', en: 'Butterfly Pea Gin', country: 'ไทย', abv: 41,
-    flavors: ['ดอกไม้', 'สมุนไพร', 'เครื่องเทศ'],
-    desc: 'สีน้ำเงินจากดอกอัญชัน เปลี่ยนเป็นชมพูเมื่อเติมโทนิกหรือมะนาว' },
-  { id: 'm1', type: 'รัม', shape: 'spirit', color: '#7a3a12',
-    name: 'รัมดำอ้อยไทย', en: 'Thai Cane Dark Rum', country: 'ไทย', abv: 40,
-    flavors: ['หวาน', 'เครื่องเทศ', 'วานิลลา'],
-    desc: 'กลิ่นน้ำตาลอ้อยไหม้ อบเชย และกล้วยหอม เหมาะทำค็อกเทล' },
-  { id: 't1', type: 'สุราไทย', shape: 'spirit', color: '#eae2c6',
-    name: 'สุราชุมชนข้าวเหนียว', en: 'Sticky Rice Spirit', country: 'ไทย', abv: 35,
-    flavors: ['หวาน', 'ดอกไม้', 'นุ่ม'],
-    desc: 'กลั่นจากข้าวเหนียว กลิ่นข้าวหอม รสนุ่มกว่าที่คิด' },
+  { id: 's01', image: 'img/s01.jpg', type: 'เบียร์', name: 'Sapporo (draft ที่บาร์)', orig: 'サッポロ', country: 'ญี่ปุ่น', abv: null, flavors: [], desc: '' },
+  { id: 's14', image: 'img/s14.jpg', type: 'เบียร์', name: 'Sapporo (draft ที่อิซากายะ)', orig: 'サッポロ', country: 'ญี่ปุ่น', abv: null, flavors: [], desc: '' },
+  { id: 's17', image: 'img/s17.jpg', type: 'เบียร์', name: 'Asahi Super Dry Dry Crystal', orig: 'スーパードライ ドライクリスタル', country: 'ญี่ปุ่น', abv: 3.5, flavors: [], desc: '' },
+  { id: 's10', image: 'img/s10.jpg', type: 'เบียร์', name: 'Suntory The Brew', orig: 'ザ・ブリュー 厳選麦芽', country: 'ญี่ปุ่น', abv: 5, flavors: [], desc: '' },
+  { id: 's05', image: 'img/s05.jpg', type: 'เบียร์', name: 'Fuji Sakura Heights Beer Weizen', orig: '富士桜高原麦酒 ヴァイツェン', country: 'ญี่ปุ่น', abv: null, flavors: [], desc: '' },
+  { id: 's13', image: 'img/s13.jpg', type: 'เบียร์', name: 'Otaru Bakusyu Pilsner (ออร์แกนิก)', orig: '小樽麦酒 ピルスナー', country: 'ญี่ปุ่น', abv: null, flavors: [], desc: '' },
+  { id: 's19', image: 'img/s19.jpg', type: 'เบียร์', name: 'Kyoto Mugimi มัทฉะ (Kizakura)', orig: '京都麦味 抹茶', country: 'ญี่ปุ่น', abv: null, flavors: [], desc: '' },
+  { id: 's03', image: 'img/s03.jpg', type: 'ชูไฮ / ซาวเออร์', name: 'Asahi เลมอนซาวเออร์ Original', orig: '未来のレモンサワー', country: 'ญี่ปุ่น', abv: 5, flavors: [], desc: '' },
+  { id: 's04', image: 'img/s04.jpg', type: 'ชูไฮ / ซาวเออร์', name: 'Asahi Zeitaku Shibori Premium ลิ้นจี่', orig: '贅沢搾りプレミアム ライチ', country: 'ญี่ปุ่น', abv: 4, flavors: [], desc: '' },
+  { id: 's06', image: 'img/s06.jpg', type: 'ชูไฮ / ซาวเออร์', name: 'Suntory -196 ชูไฮสตรอว์เบอร์รีฤดูใบไม้ผลิ', orig: '春のいちごチューハイ', country: 'ญี่ปุ่น', abv: 5, flavors: [], desc: '' },
+  { id: 's07', image: 'img/s07.jpg', type: 'ชูไฮ / ซาวเออร์', name: 'Suntory -196 ชูไฮพีชขาวฤดูใบไม้ผลิ', orig: '春の白桃チューハイ', country: 'ญี่ปุ่น', abv: null, flavors: [], desc: '' },
+  { id: 's08', image: 'img/s08.jpg', type: 'ชูไฮ / ซาวเออร์', name: 'Horoyoi สตรอว์เบอร์รี & วานิลลา', orig: 'ほろよい ストロベリー＆バニラ', country: 'ญี่ปุ่น', abv: 3, flavors: [], desc: '' },
+  { id: 's11', image: 'img/s11.jpg', type: 'ชูไฮ / ซาวเออร์', name: 'Horoyoi พีช & แพร์', orig: 'ほろよい 桃と洋梨', country: 'ญี่ปุ่น', abv: 3, flavors: [], desc: '' },
+  { id: 's16', image: 'img/s16.jpg', type: 'ชูไฮ / ซาวเออร์', name: 'Horoyoi Winter Berry', orig: 'ほろよい ウィンターベリー', country: 'ญี่ปุ่น', abv: 3, flavors: [], desc: '' },
+  { id: 's15', image: 'img/s15.jpg', type: 'ชูไฮ / ซาวเออร์', name: 'Fujiya Nectar Sour พีชขาว', orig: '不二家ネクターサワー', country: 'ญี่ปุ่น', abv: 3, flavors: [], desc: '' },
+  { id: 's02', image: 'img/s02.jpg', type: 'เหล้าบ๊วย', name: 'Choya เหล้าบ๊วย ขวดเล็ก 50 ml', orig: 'チョーヤ 本格梅酒', country: 'ญี่ปุ่น', abv: 14, flavors: [], desc: '' },
+  { id: 's18', image: 'img/s18.jpg', type: 'เหล้าบ๊วย', name: 'Choya Honkaku Ume-wari Sour', orig: 'チョーヤの本格梅割りサワー', country: 'ญี่ปุ่น', abv: 5, flavors: [], desc: '' },
+  { id: 's20', image: 'img/s20.jpg', type: 'เหล้าบ๊วย', name: 'The Choya เหล้าบ๊วยโซดา (บ่ม 1 ปี)', orig: '熟成一年 本格梅酒ソーダ', country: 'ญี่ปุ่น', abv: 5, flavors: [], desc: '' },
+  { id: 's09', image: 'img/s09.jpg', type: 'ไซเดอร์ / มี้ด', name: 'Nikka Hirosaki Cidery Rosé', orig: '弘前生シードル ROSÉ', country: 'ญี่ปุ่น', abv: null, flavors: [], desc: '' },
+  { id: 's12', image: 'img/s12.jpg', type: 'ไซเดอร์ / มี้ด', name: 'Kyoho Honey Mead (Cold Cat Brewing)', orig: '', country: '', abv: 4.5, flavors: [], desc: '' },
 ];
 
 // ประเภททั้งหมด สร้างจากข้อมูลอัตโนมัติ (new Set ช่วยตัดค่าซ้ำ)
@@ -108,52 +78,26 @@ let notes = loadNotes(); // โน้ตทั้งหมดของผู้�
 
 
 /* ---------------------------------------------------------
-   3) วาดรูปขวดด้วย SVG
-   ไม่ต้องใช้ไฟล์รูป: สร้างรูปจากรูปทรง (shape) และสี (color) ของแต่ละรายการ
-   ถ้าอยากใช้รูปจริงภายหลัง ให้เพิ่ม field เช่น image: 'img/w1.jpg'
-   แล้วเปลี่ยนฟังก์ชันนี้ให้คืน <img src="..."> แทน
+   3) รูปภาพ
+   ใช้รูปถ่ายจริงจากโฟลเดอร์ img/ (ฟิลด์ image ของแต่ละรายการ)
+   ถ้ารายการไหนยังไม่มีรูป จะแสดงกรอบว่างพร้อมตัวอักษรแรกของชื่อแทน
+   อยากเพิ่มรูป: ใส่ไฟล์ใน img/ แล้วเพิ่ม image: 'img/ชื่อไฟล์.jpg' ในรายการ
    --------------------------------------------------------- */
-function bottleSVG(shape, color) {
-  // เส้นรอบรูปของแต่ละทรง (viewBox กว้าง 100 สูง 200)
-  const paths = {
-    // ขวดไวน์: คอยาว ไหล่ลาด
-    wine: 'M43 8h14v52q0 14 15 26v98q0 8-8 8H36q-8 0-8-8V86q15-12 15-26z',
-    // ขวดเหล้า: ไหล่ตั้ง ตัวขวดกว้าง
-    spirit: 'M41 8h18v34q0 8 20 14v130q0 6-6 6H27q-6 0-6-6V56q20-6 20-14z',
-    // แก้วเบียร์: ปากกว้าง ก้นแคบ
-    beer: 'M20 36h60l-7 150q0 6-6 6H33q-6 0-6-6z',
-    // ขวดสาเกญี่ปุ่น (โทคุริ): คอเล็ก ท้องป่อง
-    sake: 'M44 12h12v16q0 6 10 18q24 28 24 78q0 68-40 68T10 124q0-50 24-78q10-12 10-18z',
-  };
-
-  // ส่วนตกแต่งเพิ่มเติมตามทรง
-  let extra = '';
-  if (shape === 'beer') {
-    // ฟองเบียร์ด้านบน
-    extra = '<path d="M16 40q0-16 14-14q4-12 20-8q16-6 22 8q14 0 12 14z" fill="#fffaf0"/>';
-  } else if (shape === 'sake') {
-    // ฉลากแนวตั้ง
-    extra = '<rect x="38" y="90" width="24" height="56" rx="3" fill="#fffaf0"/>'
-          + '<rect x="46" y="98" width="8" height="40" fill="#5a1332"/>';
-  } else {
-    // ฝาขวด + ฉลาก
-    extra = '<rect x="' + (shape === 'wine' ? 41 : 39) + '" y="4" width="' + (shape === 'wine' ? 18 : 22) + '" height="18" rx="3" fill="#2a0a18"/>'
-          + '<rect x="' + (shape === 'wine' ? 31 : 25) + '" y="112" width="' + (shape === 'wine' ? 38 : 50) + '" height="46" rx="4" fill="#fffaf0"/>'
-          + '<rect x="' + (shape === 'wine' ? 31 : 25) + '" y="120" width="' + (shape === 'wine' ? 38 : 50) + '" height="6" fill="#f0b43c"/>';
+function pictureHTML(d) {
+  if (d.image) {
+    // loading="lazy" ให้เบราว์เซอร์โหลดรูปเมื่อเลื่อนมาถึง หน้าเว็บจะเปิดเร็วขึ้น
+    return '<img src="' + esc(d.image) + '" alt="' + esc(d.name) + '" loading="lazy">';
   }
-
-  // แสงสะท้อนเป็นเส้นสีขาวโปร่งแสง ทำให้ดูเป็นแก้ว
-  const shine = '<path d="M' + (shape === 'beer' ? '30 50 L34 180' : '34 96 V176') + '" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>';
-
-  return '<svg viewBox="0 0 100 200" aria-hidden="true">'
-       + '<path d="' + paths[shape] + '" fill="' + color + '" stroke="rgba(0,0,0,.25)" stroke-width="2"/>'
-       + shine + extra
-       + '</svg>';
+  return '<span class="noimg">' + esc(d.name.charAt(0)) + '</span>';
 }
 
-// สีพื้นหลังจางๆ ของพื้นที่รูป ผสมจากสีเครื่องดื่ม
-function picBackground(color) {
-  return 'background: color-mix(in srgb, ' + color + ' 16%, var(--soft))';
+// ข้อความบรรทัดรอง: ใส่เฉพาะข้อมูลที่มี (ประเทศ · %แอลกอฮอล์ · รสชาติ)
+function metaLine(d) {
+  const parts = [];
+  if (d.country) parts.push(d.country);
+  if (d.abv !== null && d.abv !== undefined) parts.push(d.abv + '%');
+  if (d.flavors && d.flavors.length) parts.push(d.flavors.join(', '));
+  return parts.join(' · ');
 }
 
 
@@ -191,7 +135,7 @@ function matches(drink, keyword) {
   const mine = notes[drink.id] || {};
   // รวมทุกข้อความที่อยากให้ค้นเจอ ทั้งข้อมูลขวดและโน้ตของผู้ใช้
   const haystack = [
-    drink.name, drink.en, drink.country, drink.type, drink.desc,
+    drink.name, drink.orig, drink.country, drink.type, drink.desc,
     ...drink.flavors, ...(mine.tags || []), mine.note || '',
   ].join(' ').toLowerCase();
   return haystack.includes(keyword.toLowerCase());
@@ -218,14 +162,14 @@ function renderGrid() {
     const mine = notes[d.id];
     const stars = mine && mine.rating ? '★'.repeat(mine.rating) : '';
     return '<button type="button" class="card" data-id="' + d.id + '">'
-      + '<div class="pic" style="' + picBackground(d.color) + '">'
-      +   bottleSVG(d.shape, d.color)
+      + '<div class="pic">'
+      +   pictureHTML(d)
       +   (mine ? '<span class="badge">มีโน้ต</span>' : '')
       + '</div>'
       + '<div class="body">'
       +   '<p class="tag">' + esc(d.type) + '</p>'
       +   '<h2>' + esc(d.name) + '</h2>'
-      +   '<p class="meta">' + esc(d.country) + ' · ' + d.abv + '% · ' + esc(d.flavors.join(', ')) + '</p>'
+      +   (metaLine(d) ? '<p class="meta">' + esc(metaLine(d)) + '</p>' : '')
       +   (mine ? '<p class="mine">ของฉัน <b>' + stars + '</b> ' + esc((mine.tags || []).join(', ')) + '</p>' : '')
       + '</div>'
       + '</button>';
@@ -281,11 +225,10 @@ function openDetail(id) {
   // คัดลอกค่าเดิมมาแก้ไข (ใช้ [...array] เพื่อไม่แก้ของจริงจนกว่าจะบันทึก)
   editing = { id: id, rating: mine.rating || 0, tags: [...(mine.tags || [])] };
 
-  document.getElementById('dPic').innerHTML = bottleSVG(d.shape, d.color);
-  document.getElementById('dPic').setAttribute('style', picBackground(d.color));
+  document.getElementById('dPic').innerHTML = pictureHTML(d);
   document.getElementById('dType').textContent = d.type;
   document.getElementById('dName').textContent = d.name;
-  document.getElementById('dMeta').textContent = d.en + ' · ' + d.country + ' · ' + d.abv + '% แอลกอฮอล์';
+  document.getElementById('dMeta').textContent = [d.orig, metaLine(d)].filter(Boolean).join(' · ');
   document.getElementById('dDesc').textContent = d.desc;
   noteText.value = mine.note || '';
   savedAt.textContent = mine.updatedAt
