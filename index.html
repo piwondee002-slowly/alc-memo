@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>แคตตาล็อกเครื่องดื่ม</title>
-  <meta name="claude:search" content="เว็บแคตตาล็อกเครื่องดื่มแอลกอฮอล์ภาษาไทย ค้นหาและกรองตามประเภท เช่น วิสกี้ ไวน์ เบียร์ สาเก จิน รัม แต่ละรายการมีภาพขวดวาดด้วย SVG และให้จดโน้ต ให้คะแนน และติดแท็กรสชาติได้ เก็บไว้ในเบราว์เซอร์ หน้าตาเป็นการ์ดบนพื้นสีไวน์เข้ม คล้ายเมนูบาร์หรือสมุดชิมไวน์">
+  <meta name="claude:search" content="เว็บแคตตาล็อกเครื่องดื่มแอลกอฮอล์ภาษาไทย ค้นหาและกรองตามประเภท เช่น วิสกี้ ไวน์ เบียร์ สาเก จิน รัม แต่ละรายการเป็นรูปถ่ายจริงของเครื่องดื่ม และให้จดโน้ต ให้คะแนน และติดแท็กรสชาติได้ เก็บไว้ในเบราว์เซอร์ หน้าตาเป็นการ์ดบนพื้นสีไวน์เข้ม คล้ายเมนูบาร์หรือสมุดชิมไวน์">
 
   <!-- ฟอนต์ภาษาไทยจาก Google Fonts: Kanit สำหรับหัวข้อ, Sarabun สำหรับเนื้อหา -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,10 +43,21 @@
       </label>
     </div>
 
+    <!-- ปรับขนาดการ์ดและวิธีแสดงรูป (จำค่าไว้ในเบราว์เซอร์) -->
+    <div class="view" id="view" role="group" aria-label="ปรับการแสดงรูป">
+      <span>ขนาดรูป</span>
+      <button type="button" class="seg" data-size="150">เล็ก</button>
+      <button type="button" class="seg" data-size="200">กลาง</button>
+      <button type="button" class="seg" data-size="300">ใหญ่</button>
+      <span>การแสดงรูป</span>
+      <button type="button" class="seg" data-fit="contain">เห็นทั้งรูป</button>
+      <button type="button" class="seg" data-fit="cover">ครอบเต็มกรอบ</button>
+    </div>
+
     <!-- การ์ดเครื่องดื่มจะถูกเติมเข้ามาตรงนี้ -->
     <section id="grid" class="grid" aria-live="polite"></section>
 
-    <p class="note-small">ข้อมูลและชื่อสินค้าทั้งหมดเป็นตัวอย่างสำหรับฝึกเขียนเว็บ · ดื่มอย่างรับผิดชอบ สำหรับผู้มีอายุ 20 ปีขึ้นไป</p>
+    <p class="note-small">ข้อมูลที่กรอกไว้ตอนนี้มาจากฉลากบนรูป รายละเอียดอื่นเติมเองได้ภายหลัง · ดื่มอย่างรับผิดชอบ สำหรับผู้มีอายุ 20 ปีขึ้นไป</p>
 
     <!-- ส่วนสำหรับดูข้อมูลโน้ตทั้งหมดในรูป JSON (เตรียมต่อยอดเป็น database) -->
     <details class="dev">
